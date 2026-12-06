@@ -176,7 +176,10 @@ Fixed are only the rules on evidence (2, 9, 11), privacy (5) and asking before e
 3. No uploads (GEDmatch etc.) without explicit consent. Match names only in `sources/private/`.
 
 ## 15. Browser, archive portals, online trees
-1. **curl/HTTP first, browser second.** Many image servers are open, only the search page is protected.
+1. **curl/HTTP first, browser last.** Many image servers are open, only the search page is protected.
+   Login sites (FamilySearch): save the login cookies once to `sources/private/<site>_cookies.json`, then only curl
+   (`scripts/portals/familysearch_image.py`). The browser is for Ancestry entries, saving cookies and bot checks only.
+   Details in the skill `archive-portals`.
 2. **Load slowly, one session per portal.** Loading too fast or two sessions at once trigger the bot block.
    Block = stop, the user solves the check, then restart more slowly.
 3. Save the image paths of a book once (e.g. `sources/paths/<book>.json`), then never turn its pages again.

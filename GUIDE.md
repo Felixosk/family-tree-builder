@@ -92,8 +92,12 @@ How it ran in the reference project:
    Result: a list "what is missing or different".
 2. Claude enters it in your Chrome, in the background, with
    [browser-harness](https://github.com/browser-use/browser-harness) (you need to be logged in).
-   With many people: several Claude sessions in parallel with a cheap model, each with its own group of people
-   and its own browser tab.
+   This is the one step that really needs a browser (Ancestry's forms). Claude uses ONE connection named `ancestry`
+   and reuses it, so Chrome does not ask you again for every session. With many people several cheap sessions can prepare
+   their group in parallel (reading, comparing, writing the entries as a list), but only one at a time types into Ancestry:
+   it takes the lock with `scripts/browser_lock.sh acquire ancestry <session>`, works in its own background tab,
+   checks the tab URL before every save, closes its tab and releases the lock. Reading from Ancestry needs no browser
+   once the cookies are saved.
 3. Attach the source as a citation to every event, the image as media to the person, a link to the saved evidence.
 4. Check everything once at the end, not after every person.
 The click tricks (React fields, date format, place names) are in the skill `archive-portals`.

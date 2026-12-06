@@ -20,7 +20,7 @@ and asking before expensive runs.
 | `template/PROCESS.md`, `journal/`, `COSTS.md` | current state, diary, costs |
 | `template/vault/Research/` | watchlist, coverage (what has been read), proof plan, proof template |
 | `template/scripts/` | check, patches, rebuild, tree page, Obsidian, reading with an emergency brake, costs, archive portal tool |
-| `skills/` | two Claude skills: `family-tree-builder` (workflow), `archive-portals` (archive websites and Ancestry in the browser) |
+| `skills/` | two Claude skills: `family-tree-builder` (workflow), `archive-portals` (archive websites and Ancestry: curl and saved cookies first, browser last) |
 | `GUIDE.md` | step by step: Ancestry account, family papers, DNA tests, writing to archives, research, updating Ancestry |
 | `regions/poland-czechia.md` | portals, closure periods, letters and tricks for Poland and Czechia |
 | `LEARNINGS.md` | what was expensive, what was fast, how to save, and "around the corner" for when you are stuck |
@@ -37,15 +37,23 @@ You need: macOS or Linux, Python 3, git, [Claude Code](https://claude.com/claude
    ```
 2. Create your research folder. With `--extras` you also get the two tools this kit builds on (see "Built on"):
    the skill [genealogy-research](https://github.com/sliday/genealogy-research) and
-   [browser-harness](https://github.com/browser-use/browser-harness), with which Claude drives your Chrome in the background
-   (entering people on Ancestry, browsing archive portals). browser-harness needs [uv](https://docs.astral.sh/uv/).
+   [browser-harness](https://github.com/browser-use/browser-harness) (browser control, optional, needs [uv](https://docs.astral.sh/uv/)).
    ```bash
    ~/family-tree-builder/new_project.sh ~/FamilyHistory "Yoursurname" --extras
    ```
-3. Connect browser-harness to Chrome once: keep Chrome open, run `browser-harness --doctor` in the terminal and follow the hints
-   (Chrome asks once to allow remote debugging). The author's instructions:
-   [install.md](https://github.com/browser-use/browser-harness/blob/main/install.md). Claude works in your logged-in Chrome,
-   only in a background tab, and resets the download folder afterwards (rules in the skill `archive-portals`).
+3. How Claude gets to websites, in this order:
+   - **curl, no browser:** open archive servers and public pages. Most image servers are open even when the search page is not.
+   - **curl with saved login cookies:** for sites with a login (e.g. FamilySearch). You log in once in your own browser,
+     Claude saves the login cookies to `sources/private/` (never in git), and from then on every session loads with plain curl,
+     in parallel, without a browser and without a permission prompt. On "401" log in again and save them again.
+     For FamilySearch images: `scripts/portals/familysearch_image.py`.
+   - **Your Chrome, only as a last resort:** entering people on Ancestry (React forms), saving the cookies once, and portals with
+     bot protection. For that, connect browser-harness once: keep Chrome open, run `browser-harness --doctor` and follow the hints
+     (Chrome asks once to allow remote debugging; the author's
+     [install.md](https://github.com/browser-use/browser-harness/blob/main/install.md)). Claude reuses one connection per website,
+     works only in a background tab, takes a lock so only one session uses it at a time, and resets the download folder afterwards.
+
+   All rules are in the skill `archive-portals`. If you never need Ancestry entries or a bot-protected portal, you can skip browser-harness.
 4. Get your tree: on Ancestry "Export tree" (comes as a ZIP with a .ged file), or a GEDCOM from any other program.
    If you have none yet, keep the sample family and start with yourself.
 5. Replace the sample family (in the research folder, one after another):
@@ -106,6 +114,7 @@ You need: macOS or Linux, Python 3, git, [Claude Code](https://claude.com/claude
 | `python3 scripts/calibrate.py expected.tsv actual.tsv` | how reliable is the screening? |
 | `python3 scripts/claude_costs.py` | what did the research cost in Claude compute? |
 | `python3 scripts/online_tree_gap.py` | what is Proven but still missing in the online tree? (exit 1 while something is missing) |
+| `python3 scripts/portals/familysearch_image.py <film> <image> <out.jpg>` | one FamilySearch image in full resolution, with saved cookies, no browser |
 | `scripts/browser_lock.sh acquire\|release <name> <session>` | atomic lock so only one session uses a shared browser connection |
 
 Every change to the tree is a small script in `scripts/patches/` (template: `0001_example_baptism.py`).
@@ -129,7 +138,7 @@ Details in [LEARNINGS.md](LEARNINGS.md).
 | Project | What for in this kit | License |
 |---|---|---|
 | [sliday/genealogy-research](https://github.com/sliday/genealogy-research) | source knowledge for many countries, old scripts, GEDCOM method following the Genealogical Proof Standard | MIT |
-| [browser-use/browser-harness](https://github.com/browser-use/browser-harness) | Claude drives Chrome over CDP: Ancestry, FamilySearch, archive portals | MIT |
+| [browser-use/browser-harness](https://github.com/browser-use/browser-harness) | optional, last resort: Claude drives Chrome over CDP for Ancestry entries, saving login cookies once, bot-protected portals | MIT |
 | [Claude Code](https://claude.com/claude-code) | the agent that does the work | |
 
 Neither tool is included in this repository; `new_project.sh --extras` installs them from their original repositories.

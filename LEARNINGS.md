@@ -162,7 +162,10 @@ And then wait. Many routes take weeks. Put follow-ups with a date into PROCESS.m
    family.ged". One writer session applies them. Two writers on one GEDCOM gave duplicate IDs earlier.
 3. **Second reading before Proven.** The writer re-reads every passage that lifts a status or sets a new parent link on the enlarged image.
 4. **`curl` first, browser last.** Open sites and login sites with a saved cookie need no browser at all: no permission prompt for the
-   user, no tabs, any number of parallel sessions.
+   user, no tabs, any number of parallel sessions. The cookies are taken once from an already running browser connection
+   (`Storage.getCookies`, only the site's domain, no tab) and saved in `sources/private/`. In the reference project a whole
+   FamilySearch film was read this way by several sessions at once (`scripts/portals/familysearch_image.py`). The two 401 errors
+   both came from a logout in Chrome: log in again, save the cookies again, carry on.
 5. **One browser connection per website, reused.** A new connection per session meant a new permission prompt each time. Check
    with `ps`, never by running a browser command, and close only your own tab.
 6. **Locks must be atomic.** A "does the file exist?" check followed by "create it" let two sessions take the lock at the same time.

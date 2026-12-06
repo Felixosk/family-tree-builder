@@ -42,6 +42,7 @@ python3 scripts/read_images.py "$T/images" "$T/result.tsv" --dry | grep -q "DRY 
 printf 'image\thit\nb1.jpg\tyes\nb2.jpg\tno\n' > "$T/expected.tsv"; printf 'image\thit\tyear\tkind\tsummary\nb1.jpg\tyes\t\t\t\nb2.jpg\tno\t\t\t\n' > "$T/actual.tsv"
 python3 scripts/calibrate.py "$T/expected.tsv" "$T/actual.tsv" >/dev/null || fail "calibrate"
 python3 -m py_compile scripts/portals/digi_archives_cz.py || fail "portal script"
+python3 -m py_compile scripts/portals/familysearch_image.py || fail "familysearch script"
 python3 scripts/rebuild.py --new-base >/dev/null || fail "new base"
 ls scripts/patches/archive/0002_test.py >/dev/null || fail "archive after new base"
 python3 scripts/rebuild.py | grep -q "Rebuild: 0 patches" || fail "rebuild after new base"

@@ -22,6 +22,15 @@ For sites with a login (e.g. FamilySearch): fetch the login cookie ONCE from you
 (never in git). After that every session uses plain `curl` with that file, in parallel and without any browser prompt.
 On a 401 fetch the cookies again. Parallel reading sessions get no browser tool at all.
 
+How it went in the reference project:
+1. The user logs in to the site in their own Chrome (Claude never types passwords).
+2. Check with `ps aux | grep browser_harness.daemon` whether a connection is already running and reuse it.
+   Run `cdp("Storage.getCookies")` there (no tab needed), keep only the cookies whose domain belongs to the site,
+   save them to `sources/private/<site>_cookies.json`.
+3. From then on: FamilySearch images with `python3 scripts/portals/familysearch_image.py <film> <image> <out.jpg>
+   sources/private/familysearch_cookies.json`, other sites with `curl -b` or a `Cookie:` header.
+4. A 401 usually means the user was logged out in Chrome. They log in again, then repeat step 2 once.
+
 ## 2. Avoiding blocks
 - **One session per portal.** Two sessions at once triggered the block on the very first request in the reference project.
   Lock file `sources/paths/<portal>.lock`, delete it at the end.

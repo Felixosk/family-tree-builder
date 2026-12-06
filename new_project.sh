@@ -3,7 +3,7 @@
 # Usage: ./new_project.sh ~/FamilyHistory "Surname" [--extras]
 # --extras also installs the two external tools (needs internet):
 #   genealogy-research (skill, github.com/sliday/genealogy-research)
-#   browser-harness   (Chrome control for Claude, github.com/browser-use/browser-harness)
+#   browser-harness   (optional Chrome control for Ancestry entries and saving login cookies, github.com/browser-use/browser-harness)
 set -euo pipefail
 KIT="$(cd "$(dirname "$0")" && pwd)"
 TARGET="${1:?target folder missing, e.g. ~/FamilyHistory}"
